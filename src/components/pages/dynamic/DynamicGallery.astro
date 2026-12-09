@@ -46,7 +46,7 @@ const { sourceId } = Astro.props;
 				aria-label={i18n(I18nKey.dynamicPreviousImage)}
 				title={i18n(I18nKey.dynamicPreviousImage)}
 			>
-				<Icon name="material-symbols:chevron-left-rounded" />
+				<Icon name="material-symbols:chevron-left-rounded" is:inline />
 			</button>
 			<img class="dynamic-gallery-main-image" data-gallery-main alt="" />
 			<button
@@ -56,7 +56,7 @@ const { sourceId } = Astro.props;
 				aria-label={i18n(I18nKey.dynamicNextImage)}
 				title={i18n(I18nKey.dynamicNextImage)}
 			>
-				<Icon name="material-symbols:chevron-right-rounded" />
+				<Icon name="material-symbols:chevron-right-rounded" is:inline />
 			</button>
 		</div>
 
