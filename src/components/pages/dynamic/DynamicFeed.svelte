@@ -4,6 +4,7 @@ import ClientPagination from "@/components/common/ClientPagination.svelte";
 import { formatTimezoneOffset } from "@/utils/date-utils";
 import { fetchMemos } from "@/utils/memos-adapter";
 import { fetchDynamics } from "@/utils/live-dynamics";
+import { attachTranslation } from "./dynamic-translation";
 import { registerDynamicGallery } from "./dynamic-gallery";
 import { registerDynamicInlineComments } from "./dynamic-inline-comments";
 
@@ -18,7 +19,6 @@ type DynamicData = {
 	published: number;
 	html: string;
 	lang?: string;
-	machine?: boolean;
 	images: DynamicImage[];
 	searchText: string;
 	pinned?: boolean;
@@ -216,6 +216,7 @@ function createItem(entry: DynamicData) {
 		content.id = `${anchorId}-content`;
 		if (entry.lang) content.lang = entry.lang;
 		content.innerHTML = entry.html;
+		attachTranslation(root, content);
 		for (const image of entry.images) {
 			const element = document.createElement("img");
 			element.src = image.src;
@@ -227,8 +228,6 @@ function createItem(entry: DynamicData) {
 		const gallery = root.querySelector<HTMLElement>("dynamic-gallery");
 		if (gallery) gallery.dataset.sourceId = content.id;
 	}
-	const machineNote = root.querySelector<HTMLElement>("[data-dynamic-machine]");
-	if (machineNote) machineNote.hidden = !entry.machine;
 
 	// 置顶标识
 	const pinned = root.querySelector<HTMLElement>("[data-dynamic-pinned]");

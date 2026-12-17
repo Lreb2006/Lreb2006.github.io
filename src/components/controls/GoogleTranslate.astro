@@ -1,0 +1,37 @@
+---
+import { siteConfig } from "@/config/siteConfig";
+import { googleTranslateLabels, useOriginalContent } from "@/i18n/article-translation";
+import { activeLocale, stripLocale } from "@/i18n/locale-routes";
+import { normalizeSiteLang } from "@/utils/site-config-utils";
+
+interface Props {
+	lang?: string;
+	dynamic?: boolean;
+}
+
+const { lang, dynamic = false } = Astro.props;
+const locale = activeLocale(siteConfig.lang);
+const label = googleTranslateLabels[locale];
+const show = !useOriginalContent(locale) && label && locale !== normalizeSiteLang(lang);
+const original = new URL(stripLocale(Astro.url.pathname), siteConfig.site_url);
+const query = new URLSearchParams({ sl: "auto", tl: locale, u: original.href });
+---
+
+{show && (
+	<div
+		class:list={["flex flex-wrap gap-2", dynamic ? "mt-2 md:ml-15" : "mb-4"]}
+		data-google-target={dynamic ? locale : undefined}
+	>
+		<a
+			class="btn-plain inline-flex items-center gap-1.5 px-2 py-1 text-sm font-medium"
+			href={dynamic ? undefined : `https://translate.google.com/translate?${query}`}
+			target="_blank"
+			rel="noopener noreferrer nofollow"
+			data-no-swup
+			data-astro-prefetch="false"
+			translate="no"
+		>
+			{label}<span aria-hidden="true">↗</span>
+		</a>
+	</div>
+)}

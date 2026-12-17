@@ -6,8 +6,7 @@ import ImageWrapper from "@/components/common/ImageWrapper.astro";
 import DynamicGallery from "@/components/pages/dynamic/DynamicGallery.astro";
 import DynamicInlineComments from "@/components/pages/dynamic/DynamicInlineComments.astro";
 import { dynamicConfig, profileConfig, siteConfig } from "@/config";
-import { machineTranslationLabels, useOriginalContent } from "@/i18n/article-translation";
-import { activeLocale } from "@/i18n/locale-routes";
+import GoogleTranslate from "@/components/controls/GoogleTranslate.astro";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { url } from "@/utils/url-utils";
@@ -17,7 +16,6 @@ const profileLabel = i18n(I18nKey.dynamicProfile).replace(
 	profileConfig.name,
 );
 const profileUrl = url(dynamicConfig.profileUrl || "/about/");
-const locale = activeLocale(siteConfig.lang);
 ---
 
 <template data-dynamic-item-template>
@@ -58,9 +56,7 @@ const locale = activeLocale(siteConfig.lang);
 			</header>
 
 			<div class="dynamic-content custom-md" data-dynamic-content></div>
-			{!useOriginalContent(locale) && (
-				<span hidden data-dynamic-machine class="text-xs opacity-70">{machineTranslationLabels[locale]}</span>
-			)}
+			<GoogleTranslate dynamic />
 			<DynamicGallery sourceId="dynamic-template-content" />
 			<DynamicInlineComments src="" />
 		</article>

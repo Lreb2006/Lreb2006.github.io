@@ -176,11 +176,13 @@ const SITE_LANG = resolveSiteLang("zh_CN");
 
 首次访问普通网址时，网站可以按 IP 所在国家或地区选择语言。构建时设置 `PUBLIC_COUNTRY_LOOKUP_URL`，指向一个返回两位国家或地区代码的接口，例如响应正文为 `DE`。如果站点经过 Cloudflare 代理，也可以填写 `/cdn-cgi/trace`。如果查询不可用或地区没有明确的对应语言，网站按浏览器语言选择。带语言的网址和读者的手动选择优先。
 
-### 生成文章译文
+### 按需翻译
 
-先运行 `pnpm build`。译文生成后，检查内容并重新构建，文章正文上方就会出现语言选择。
+所有界面默认显示原文。简体、繁体中文界面不显示翻译按钮。其他语言的读者可以点击 Google 翻译，在新标签页里翻译公开文章、关于页或单条碎碎念。文章只传公开网址，碎碎念只传所选正文片段，不包含位置、评论或图片。草稿、密码保护文章和纯图片动态没有翻译按钮。
 
-#### 免费离线机翻
+GitHub Pages 和 Vercel 各自只运行一次 `pnpm build`，不安装翻译模型，也不需要 Google Cloud 密钥。列表和侧栏使用同一份原文数据。
+
+#### 可选：本地离线译文工具（不参与发布）
 
 本地使用 Argos Translate，简繁转换由 OpenCC 处理。需要 Python 3.11 或 3.12。首次安装需要联网下载语言包，之后可以离线翻译。
 
@@ -193,11 +195,7 @@ pnpm translate:post dist/posts/deep-learning-notes-3/index.html de --offline
 
 批量更新所有已安装语言的译文时，把单篇 HTML 路径换成文章目录即可。例如 `pnpm translate:post dist/posts de --offline` 会更新缺少德语译文或原文已修改的文章。装齐语言包后，用 `all` 生成所有目标语言。
 
-GitHub Pages 发布时会自动为公开文章、关于我正文和本站动态生成译文。它会复用原文未改动的译文。读者切换界面语言后会自动看到对应译文，文章和关于我可以单独切回原文。使用第三方接口或 Memos 实时加载的动态继续显示数据源提供的内容。
-
-本地可以用同样的流程预览。先运行 `pnpm astro build`，再运行 `pnpm translate:post dist all --offline --setup`，最后重新构建。
-
-#### 用模型接口翻译
+#### 可选：本地用模型接口翻译
 
 在本地 `.env` 中设置：
 
@@ -213,7 +211,7 @@ POST_TRANSLATION_API_KEY=your-api-key
 pnpm translate:post dist/posts/deep-learning-notes-3/index.html de
 ```
 
-文章和动态的译文分别生成在 `src/data/post-translations/` 和 `src/data/dynamic-translations/`，由发布流程缓存。翻译只处理标题和正文里的可读文本。草稿和密码保护文章会跳过。
+文章和动态的译文分别生成在 `src/data/post-translations/` 和 `src/data/dynamic-translations/`，仅供本地参考，不会自动加载到网站。翻译只处理标题和正文里的可读文本。草稿和密码保护文章会跳过。
 
 ### 配置文件结构
 

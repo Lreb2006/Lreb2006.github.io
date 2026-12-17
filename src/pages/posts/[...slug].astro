@@ -1,7 +1,7 @@
 ---
 import { render } from "astro:content";
 import Comment from "@components/comment/index.astro";
-import ArticleLanguageMenu from "@/components/controls/ArticleLanguageMenu.astro";
+import GoogleTranslate from "@/components/controls/GoogleTranslate.astro";
 import Markdown from "@components/common/Markdown.astro";
 import EncryptedPost from "@components/features/EncryptedPost.astro";
 import KatexManager from "@components/features/KatexManager.astro";
@@ -494,7 +494,7 @@ const seriesData = await getSeriesPosts(entry);
         </EncryptedPost>
       ) : (
         <>
-          {canTranslate && <ArticleLanguageMenu postId={entry.id} />}
+          {canTranslate && <GoogleTranslate lang={articleLanguage} />}
           <Markdown class="mb-6 markdown-content onload-animation" lang={articleLanguage} translationId={canTranslate ? entry.id : undefined}>
             <Content />
           </Markdown>

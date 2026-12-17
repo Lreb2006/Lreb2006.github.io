@@ -2,7 +2,7 @@
 
 import { getEntry, render } from "astro:content";
 import Markdown from "@components/common/Markdown.astro";
-import ArticleLanguageMenu from "@/components/controls/ArticleLanguageMenu.astro";
+import GoogleTranslate from "@/components/controls/GoogleTranslate.astro";
 import Profile from "@/components/widget/Profile.astro";
 import { profileConfig } from "@/config/profileConfig";
 import { siteConfig } from "@/config/siteConfig";
@@ -35,7 +35,7 @@ const jsonLd = buildProfilePage({
 	<Profile class="onload-animation mb-4" />
     <div class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32">
         <div class="card-base z-10 px-9 py-6 relative w-full ">
-            <ArticleLanguageMenu postId={translationId} />
+            <GoogleTranslate lang="zh-CN" />
             <Markdown class="mt-2" lang="zh-CN" {translationId}>
                 <Content />
             </Markdown>

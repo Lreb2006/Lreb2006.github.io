@@ -14,7 +14,6 @@ export type DynamicEntryData = {
 	searchText: string;
 	pinned: boolean;
 	location: string;
-	machine?: boolean;
 };
 
 const parser = unified().use(remarkParse);
