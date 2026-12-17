@@ -17,7 +17,10 @@ function isValid(entry: DynamicEntryData): boolean {
 let pending: Promise<LiveFeed> | undefined;
 
 async function liveFeed(): Promise<LiveFeed> {
-	const response = await fetch("/api/live/dynamic.json", {
+	// The asset CDN overrides R2's no-store header with a one-day cache.
+	// Share a key for nearby requests, never for an entire deployment.
+	const windowId = Math.floor(Date.now() / 5000);
+	const response = await fetch("/api/live/dynamic.json?v=" + windowId, {
 		cache: "no-store",
 		signal: AbortSignal.timeout(3500),
 	});
