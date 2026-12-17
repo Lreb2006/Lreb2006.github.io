@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { defineCollection } from "astro:content";
 import type { CollectionConfig } from "astro/content/config";
 import { glob } from "astro/loaders";
@@ -79,8 +80,33 @@ const specCollection: ContentCollection<Record<string, never>> =
 		schema: z.object({}),
 	});
 
+const dynamicFiles = glob({ pattern: "**/*.md", base: "./src/content/dynamic" });
 const dynamicCollection: ContentCollection<DynamicData> = defineCollection({
-	loader: glob({ pattern: "**/*.md", base: "./src/content/dynamic" }),
+	loader: {
+		...dynamicFiles,
+		load(context) {
+			return dynamicFiles.load({
+				...context,
+				async parseData(props) {
+					// YAML 已将无时区的时间解析为 UTC，只有原文能区分旧的北京时间与显式 UTC。
+					if (props.filePath) {
+						const source = await readFile(props.filePath, "utf8");
+						const header = source.split(/^---\s*$/m)[1] || "";
+						const local = header.match(
+							/^published:[ \t]*["']?(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d:\d\d)["']?[ \t]*\r?$/m,
+						);
+						if (local) {
+							const published = new Date(`${local[1]}T${local[2]}+08:00`);
+							return context.parseData({
+								...props, data: { ...props.data, published },
+							});
+						}
+					}
+					return context.parseData(props);
+				},
+			});
+		},
+	},
 	schema: z.object({
 		published: z.date(),
 		pinned: z.boolean().optional().default(false),

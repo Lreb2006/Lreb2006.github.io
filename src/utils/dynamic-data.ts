@@ -1,6 +1,10 @@
 import { getCollection } from "astro:content";
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
+import remarkParse from "remark-parse";
+import { unified } from "unified";
+import { visit } from "unist-util-visit";
 import { dynamicSearchText, dynamicSlug, sortDynamics } from "./dynamic-utils";
+import { resolveImageUrl } from "./image-manifest";
 
 export type DynamicEntryData = {
 	id: string;
@@ -14,7 +18,7 @@ export type DynamicEntryData = {
 	machine?: boolean;
 };
 
-const markdownImagePattern = /!\[([^\]]*)\]\((\S+?)(?:\s+["']([^"']*)["'])?\)/g;
+const parser = unified().use(remarkParse);
 
 export async function getDynamicData(): Promise<DynamicEntryData[]> {
 	const processor = await createMarkdownProcessor();
@@ -22,13 +26,27 @@ export async function getDynamicData(): Promise<DynamicEntryData[]> {
 	return Promise.all(
 		dynamics.map(async (entry) => {
 			const images: DynamicEntryData["images"] = [];
-			const markdown = (entry.body || "").replace(
-				markdownImagePattern,
-				(_match, alt: string, src: string, title?: string) => {
-					images.push({ alt, src, ...(title ? { title } : {}) });
-					return "";
-				},
-			);
+			const body = entry.body || "";
+			let markdown = "";
+			let offset = 0;
+			const tree = parser.parse(body);
+			const definitions = new Map<string, { url: string; title?: string | null }>();
+			visit(tree, "definition", (node) => {
+				definitions.set(node.identifier, node);
+			});
+			visit(tree, (node) => {
+				if (node.type !== "image" && node.type !== "imageReference") return;
+				const image = node.type === "image" ? node : definitions.get(node.identifier);
+				if (!image || !node.position) return;
+				images.push({
+					alt: node.alt || "",
+					src: resolveImageUrl(image.url),
+					...(image.title ? { title: image.title } : {}),
+				});
+				markdown += body.slice(offset, node.position.start.offset);
+				offset = node.position.end.offset!;
+			});
+			markdown += body.slice(offset);
 			const rendered = await processor.render(markdown);
 			return {
 				id: dynamicSlug(entry.id),

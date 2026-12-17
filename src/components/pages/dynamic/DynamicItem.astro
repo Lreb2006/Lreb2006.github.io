@@ -44,7 +44,7 @@ const profileUrl = url(dynamicConfig.profileUrl || "/about/");
 	id={anchorId}
 	class="dynamic-entry card-base"
 	data-dynamic-entry
-	data-year={entry.data.published.getUTCFullYear()}
+	data-year={published.slice(0, 4)}
 >
 	<article aria-labelledby={`${anchorId}-author`}>
 		<header class="dynamic-entry-header">
