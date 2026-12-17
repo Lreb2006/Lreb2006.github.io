@@ -1,10 +1,15 @@
 ---
-import { r2Image } from "@/utils/r2-assets";
+import { r2Image, heroVariant } from "@/utils/r2-assets";
 import mobileDarkImageSource from "@/assets/images/charlore/mobile-home-dark.webp";
 import mobileLightImageSource from "@/assets/images/charlore/mobile-home-light.webp";
 import DesktopOnly from "@/components/common/DesktopOnly.astro";
 import TypewriterText from "@/components/features/TypewriterText.astro";
 import HomeTiltImageCard from "@/components/layout/HomeTiltImageCard.astro";
+
+function mobileArt(filename: string, image: typeof mobileLightImageSource) {
+	const small = heroVariant(filename, 768) ?? image.src;
+	return `background-image: url("${image.src}"); --mobile-art-1x: url("${small}"); --mobile-art-2x: url("${image.src}");`;
+}
 
 const mobileQuotes = [
 	"Don’t walk in front of me, I may not follow.",
@@ -26,11 +31,11 @@ const mobileLightImage = r2Image(mobileLightImageSource, "mobile-home-light.webp
 	<div class="mobile-home-art" aria-hidden="true">
 		<div
 			class="mobile-home-art-image mobile-home-art-light"
-			style={`background-image: url("${mobileLightImage.src}")`}
+			style={mobileArt("mobile-home-light.webp", mobileLightImage)}
 		></div>
 		<div
 			class="mobile-home-art-image mobile-home-art-dark"
-			style={`background-image: url("${mobileDarkImage.src}")`}
+			style={mobileArt("mobile-home-dark.webp", mobileDarkImage)}
 		></div>
 	</div>
 
@@ -60,9 +65,9 @@ const mobileLightImage = r2Image(mobileLightImageSource, "mobile-home-light.webp
 		<span class="celestial-star star-c">✦</span>
 		<span class="celestial-star star-d">＋</span>
 		<span class="celestial-star star-e">✧</span>
-		<span class="celestial-star star-f">·</span>
+
 		<span class="celestial-label celestial-label-a">ORBITAL MEMORY / 01</span>
-		<span class="celestial-label celestial-label-b">PERIHELION · 18°</span>
+		<span class="celestial-label celestial-label-b">PERIHELION 18°</span>
 		<span class="celestial-label celestial-label-c">CHARLORÉ CELESTIAL FIELD</span>
 		<span class="dark-shooting-star shooting-star-a"></span>
 		<span class="dark-shooting-star shooting-star-b"></span>
@@ -87,7 +92,7 @@ const mobileLightImage = r2Image(mobileLightImageSource, "mobile-home-light.webp
 		<span class="dark-star dark-star-b">✧</span>
 		<span class="dark-star dark-star-c">⋆</span>
 		<span class="dark-star dark-star-d">✦</span>
-		<span class="dark-star dark-star-e">·</span>
+
 		<span class="dark-star dark-star-f">✧</span>
 		<span class="dark-star dark-star-g">✦</span>
 		<span class="dark-star dark-star-h">⋆</span>
@@ -209,7 +214,7 @@ const mobileLightImage = r2Image(mobileLightImageSource, "mobile-home-light.webp
 			<div class="garden-wordmark-meta" aria-hidden="true">
 				<span>NO. 01</span>
 				<i></i>
-				<span>LIGHT · WATER · MEMORY</span>
+				<span>LIGHT WATER MEMORY</span>
 			</div>
 		</div>
 	</div>
@@ -224,7 +229,7 @@ const mobileLightImage = r2Image(mobileLightImageSource, "mobile-home-light.webp
 			<path d="M182 616h288M326 572v88"></path>
 		</svg>
 		<span class="editorial-label label-index">AQUATIC STUDY / 01</span>
-		<span class="editorial-label label-depth">DEPTH · LIGHT · REFRACTION</span>
+		<span class="editorial-label label-depth">DEPTH LIGHT REFRACTION</span>
 		<span class="editorial-label label-frame">CHARLORÉ VISUAL ARCHIVE</span>
 		<span class="editorial-cross cross-a">＋</span>
 		<span class="editorial-cross cross-b">×</span>
@@ -1190,6 +1195,10 @@ const mobileLightImage = r2Image(mobileLightImageSource, "mobile-home-light.webp
 	}
 
 	@media (max-width: 520px) {
+		.mobile-home-art-image {
+			background-image: image-set(var(--mobile-art-1x) 1x, var(--mobile-art-2x) 2x) !important;
+		}
+
 		.home-water-garden-name {
 			font-size: clamp(3rem, 13vw, 4.5rem);
 		}

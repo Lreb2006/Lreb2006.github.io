@@ -48,7 +48,8 @@ const finalStoryImage = r2Image(finalStoryImageSource, "home-story-final-wide.pn
 									data-carousel-source={path.split("/").at(-1)}
 								>
 									<img
-										src={image.src}
+										data-carousel-src={image.src}
+										fetchpriority="low"
 										width={image.width}
 										height={image.height}
 										alt=""
@@ -117,14 +118,18 @@ const finalStoryImage = r2Image(finalStoryImageSource, "home-story-final-wide.pn
 		<div class="story-finale-art" data-story-finale-image>
 		<img
 			class="story-finale-light"
-			src={finalStoryImage.src}
+			data-story-src={finalStoryImage.src}
+			loading="lazy"
+			decoding="async"
 			width={finalStoryImage.width}
 			height={finalStoryImage.height}
 			alt=""
 		/>
 		<img
 			class="story-finale-dark"
-			src={finalStoryDarkImage.src}
+			data-story-src={finalStoryDarkImage.src}
+			loading="lazy"
+			decoding="async"
 			width={finalStoryDarkImage.width}
 			height={finalStoryDarkImage.height}
 			alt=""
@@ -237,6 +242,29 @@ const finalStoryImage = r2Image(finalStoryImageSource, "home-story-final-wide.pn
 		) {
 			controller.abort();
 			return;
+		}
+
+		// The pinned scenes sit inside the viewport even before they are visible.
+		// Keep their URLs inert on inner pages and until the reader needs them.
+		const loadGallery = () => {
+			for (const img of cycleTrack.querySelectorAll<HTMLImageElement>("img[data-carousel-src]")) {
+				img.src = img.dataset.carouselSrc!;
+				delete img.dataset.carouselSrc;
+			}
+		};
+		const prepareScenes = () => {
+			loadGallery();
+			for (const img of root.querySelectorAll<HTMLImageElement>("img[data-story-src]")) {
+				img.src = img.dataset.storySrc!;
+				delete img.dataset.storySrc;
+			}
+		};
+		if (window.scrollY > 0) {
+			prepareScenes();
+		} else {
+			window.addEventListener("scroll", prepareScenes, { once: true, passive: true, signal });
+			if (document.readyState === "complete") loadGallery();
+			else window.addEventListener("load", loadGallery, { once: true, signal });
 		}
 
 		gsap.registerPlugin(ScrollTrigger);
@@ -520,15 +548,18 @@ const finalStoryImage = r2Image(finalStoryImageSource, "home-story-final-wide.pn
 			gsap.set(finaleEdge, { autoAlpha: 1 - progress });
 		};
 		const updateSceneMotion = (_time: number, deltaMs: number) => {
-			tiltCurrent = getSmoothedHomeTilt(
+			const nextTilt = getSmoothedHomeTilt(
 				tiltCurrent,
 				tiltTarget,
 				deltaMs,
 				performance.now() - lastTiltInput,
 			);
-			setAquariumTilt(tiltCurrent);
-			setFinalTilt(tiltCurrent);
-			setFinalePortalTilt(tiltCurrent);
+			if (nextTilt !== tiltCurrent) {
+				tiltCurrent = nextTilt;
+				setAquariumTilt(tiltCurrent);
+				setFinalTilt(tiltCurrent);
+				setFinalePortalTilt(tiltCurrent);
+			}
 
 			const nextFinaleProgress = getSmoothedHomeFinaleProgress(
 				finaleProgressCurrent,

@@ -385,7 +385,9 @@ test("the finale expands both navbar capsules and restores scroll control on rev
 	assert.match(story, /charlore:home-story-nav-state/);
 	assert.match(story, /finaleProgressCurrent\s*>=\s*0\.98/);
 	assert.match(navbar, /data-home-story-nav-expanded/);
-	assert.match(navbar, /charlore:home-story-nav-state/);
+	assert.match(navbar, /replaceNavbarCompactHandler\(\s*window,\s*window,\s*document,\s*requestTick/);
+	const events = await readFile(new URL("../../utils/navbar-compact-state.ts", import.meta.url), "utf8");
+	assert.match(events, /storyTarget\.addEventListener\("charlore:home-story-nav-state", nextHandler\)/);
 });
 
 test("dark homepage and story foreground use the same card crop contract", async () => {

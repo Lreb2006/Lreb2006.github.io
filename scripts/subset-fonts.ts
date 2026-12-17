@@ -131,6 +131,16 @@ async function collectChars(): Promise<string> {
 		for (const c of text) charSet.add(c);
 	}
 
+	// Client-rendered feed text isn't in the static page HTML.
+	const feedFiles = await glob(`${DIST_DIR}/api/dynamic.json`);
+	for (const file of feedFiles) {
+		const entries = JSON.parse(await fs.readFile(file, "utf-8"));
+		for (const entry of entries) {
+			for (const c of extractTextFromHtml(entry.html) + (entry.location ?? ""))
+				charSet.add(c);
+		}
+	}
+
 	return [...charSet].join("");
 }
 

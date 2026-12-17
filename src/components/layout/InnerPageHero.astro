@@ -1,5 +1,5 @@
 ---
-import { r2Image } from "@/utils/r2-assets";
+import { heroSrcset, innerHeroSizes, r2Image } from "@/utils/r2-assets";
 import lightImageSource from "@/assets/images/charlore/home-aquarium.webp";
 import darkImageSource from "@/assets/images/charlore/home-starlight-dark-wide.png";
 import mobileLightImageSource from "@/assets/images/charlore/mobile-home-light.webp";
@@ -14,23 +14,29 @@ const mobileDarkImage = r2Image(mobileDarkImageSource, "mobile-home-dark.webp");
 <!-- 常驻共享布局，由 body.is-home 控制显隐，兼容 Swup 往返导航。 -->
 <div class="inner-page-hero" aria-hidden="true">
 	<picture class="inner-page-hero-light">
-	<source media="(max-width: 900px)" srcset={mobileLightImage.src} />
+	<source media="(max-width: 900px)" srcset={heroSrcset("mobile-home-light.webp", mobileLightImage)} sizes="max(100vw, 68svh)" />
 	<img
 		src={lightImage.src}
+		srcset={heroSrcset("home-aquarium.webp", lightImage)}
+		sizes={innerHeroSizes}
 		width={lightImage.width}
 		height={lightImage.height}
 		alt=""
 		decoding="async"
+		loading="lazy"
+		fetchpriority="high"
 	/>
 	</picture>
 	<picture class="inner-page-hero-dark">
-	<source media="(max-width: 900px)" srcset={mobileDarkImage.src} />
+	<source media="(max-width: 900px)" srcset={heroSrcset("mobile-home-dark.webp", mobileDarkImage)} sizes="max(100vw, 68svh)" />
 	<img
 		src={darkImage.src}
 		width={darkImage.width}
 		height={darkImage.height}
 		alt=""
 		decoding="async"
+		loading="lazy"
+		fetchpriority="high"
 	/>
 	</picture>
 </div>

@@ -114,6 +114,9 @@ export const fontConfig: FontSelectionConfig = {
 	// 本地字体子集化配置（构建时由 scripts/subset-fonts.ts 处理）
 	// key 为 fonts 数组中对应的 cssVariable，value 为子集化选项
 	subsetFonts: {
+		"--font-chill-round-f": {
+			extraChars: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789，。！？：；、“”‘’（）《》【】…—°×→←",
+		},
 		"--font-greatvibes": {
 			// 额外包含的字符
 			extraChars: "",

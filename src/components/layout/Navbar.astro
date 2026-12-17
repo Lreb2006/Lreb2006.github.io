@@ -523,6 +523,7 @@ function initSemifullScrollDetection() {
         transparentMode === 'semifull';
 
     let ticking = false;
+    let layoutDirty = true;
 
     function updateNavbarState() {
         const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
@@ -534,14 +535,17 @@ function initSemifullScrollDetection() {
             scrollTop,
             current: navbar!.classList.contains('scrolled'),
         });
-        navbar!.classList.toggle('scrolled', nextScrolled);
-
-        updateCharloreCompactLayout(navbar!);
-
+        // Scroll position alone does not change capsule widths or horizontal offsets.
+        if (layoutDirty || nextScrolled !== navbar!.classList.contains('scrolled')) {
+            navbar!.classList.toggle('scrolled', nextScrolled);
+            updateCharloreCompactLayout(navbar!);
+            layoutDirty = false;
+        }
         ticking = false;
     }
 
-    function requestTick() {
+    function requestTick(event?: Event) {
+        if (event?.type !== "scroll") layoutDirty = true;
         if (!ticking) {
             requestAnimationFrame(() => {
                 // 已入队的旧回调也随监听器更换失效。
@@ -559,8 +563,11 @@ function initSemifullScrollDetection() {
         compactModeEnabled,
     );
 
-    // 初始化状态
+    // Re-measure once when the rounded web font replaces the system fallback.
     updateNavbarState();
+    document.fonts.ready.then(() => {
+        if (window.semifullScrollHandler === requestTick) requestTick();
+    });
 }
 
 // 将函数暴露到全局对象，供页面切换时调用

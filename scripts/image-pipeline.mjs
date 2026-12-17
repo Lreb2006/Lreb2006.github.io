@@ -27,8 +27,8 @@ const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const args = new Set(process.argv.slice(2));
 const mode = [...args][0];
-if (!["--check", "--existing", "--staged", "--all"].includes(mode)) {
-	throw new Error("Use --check, --existing, --staged or --all");
+if (!["--check", "--existing", "--staged", "--all", "--hero"].includes(mode)) {
+	throw new Error("Use --check, --existing, --staged, --all or --hero");
 }
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 let client;
@@ -85,16 +85,17 @@ async function save() {
 	);
 	await rename(`${manifestPath}.tmp`, manifestPath);
 }
-async function migrate(source, bytes, etag) {
+async function migrate(source, bytes, etag, width) {
 	const metadata = await sharp(bytes, { animated: true }).metadata();
 	if (!["jpeg", "png", "webp"].includes(metadata.format))
 		throw new Error("Only JPEG, PNG and WebP supported");
 	const policy = policyFor(source);
 	const lossless = policy.startsWith("lossless-");
 	const pipeline = sharp(bytes, { animated: true }).rotate().keepIccProfile();
-	const output = await pipeline
+	if (width) pipeline.resize({ width, withoutEnlargement: true });
+	const { data: output, info } = await pipeline
 		.webp(lossless ? { lossless: true, effort: 5 } : { quality: 90, effort: 5 })
-		.toBuffer();
+		.toBuffer({ resolveWithObject: true });
 	if (lossless) {
 		const originalPixels = await sharp(bytes, { animated: true })
 			.rotate()
@@ -139,8 +140,8 @@ async function migrate(source, bytes, etag) {
 		sourceEtag: etag,
 		originalBytes: bytes.length,
 		bytes: selected.length,
-		width: metadata.autoOrient?.width ?? metadata.width,
-		height: metadata.autoOrient?.height ?? metadata.height,
+		width: width ? info.width : metadata.autoOrient?.width ?? metadata.width,
+		height: width ? info.height : metadata.autoOrient?.height ?? metadata.height,
 		format,
 		lossless: lossless || !useWebp,
 		pixelVerified: lossless || !useWebp,
@@ -174,6 +175,22 @@ function extract(text) {
 	);
 }
 async function main() {
+	if (mode === "--hero") {
+		connect();
+		// Widths are lookup keys only. Every public variant has its own content hash.
+		for (const name of ["home-aquarium", "mobile-home-light", "mobile-home-dark"]) {
+			const key = "images/charlore/" + name + ".webp";
+			const bytes = await readFile("src/assets/" + key);
+			const widths = name === "home-aquarium" ? [960, 1280, 1600, 1920] : [768];
+			for (const width of [...widths, undefined]) {
+				const source = publicUrl(key) + (width ? "?w=" + width : "");
+				if (manifest[source]?.sourceSha256 === hash(bytes) &&
+					manifest[source]?.policy === policyFor(source)) continue;
+				await migrate(source, bytes, undefined, width);
+			}
+		}
+		return;
+	}
 	if (mode === "--check" || mode === "--existing") {
 		connect();
 		let token;
