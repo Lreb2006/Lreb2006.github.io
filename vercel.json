@@ -3,7 +3,17 @@
   "outputDirectory": "dist",
   "installCommand": "pnpm install",
   "framework": "astro",
+  "rewrites": [
+    {
+      "source": "/api/live/dynamic.json",
+      "destination": "https://assets.charlore.cn/feeds/dynamic-v1.json"
+    }
+  ],
   "headers": [
+    {
+      "source": "/api/live/dynamic.json",
+      "headers": [{ "key": "Cache-Control", "value": "no-store" }]
+    },
     {
       "source": "/(.*)",
       "headers": [

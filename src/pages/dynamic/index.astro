@@ -69,6 +69,7 @@ const memos = dynamicConfig.memos;
 			<DynamicFeed
 				client:load
 				source={dataUrl}
+				revision={process.env.VERCEL_GIT_COMMIT_SHA}
 				{itemsPerPage}
 				showComments={showInlineComments}
 				emptyText={i18n(I18nKey.dynamicEmpty)}

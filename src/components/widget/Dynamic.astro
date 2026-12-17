@@ -33,7 +33,8 @@ const memos = dynamicConfig.memos;
 			class={className}
 			style={style}
 		>
-			<DynamicSidebar client:visible apiUrl={apiUrl} limit={limit} {memos} />
+			<DynamicSidebar client:visible apiUrl={apiUrl} limit={limit} {memos}
+				revision={process.env.VERCEL_GIT_COMMIT_SHA} />
 			<a
 				class="btn-plain mt-2 flex items-center justify-center gap-1 rounded-lg p-1.5
 					text-sm text-(--primary)"

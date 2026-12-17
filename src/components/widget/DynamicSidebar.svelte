@@ -7,7 +7,7 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { onMount } from "svelte";
 import { formatDynamicDate } from "@/utils/date-utils";
-import { fetchWithDedup } from "@/utils/fetch-dedup";
+import { fetchDynamics } from "@/utils/live-dynamics";
 import { fetchMemos } from "@/utils/memos-adapter";
 import { url } from "@/utils/url-utils";
 
@@ -28,11 +28,12 @@ interface MemosConfig {
 
 interface Props {
 	apiUrl: string;
+	revision?: string;
 	limit: number;
 	memos?: MemosConfig;
 }
 
-let { apiUrl, limit, memos }: Props = $props();
+let { apiUrl, limit, memos, revision }: Props = $props();
 
 let entries: DynamicEntry[] = $state([]);
 let totalCount = $state(0);
@@ -45,7 +46,7 @@ onMount(async () => {
 		if (memos?.enable) {
 			data = await fetchMemos(memos.apiUrl, { parent: memos.parent });
 		} else {
-			data = await fetchWithDedup(apiUrl);
+			data = await fetchDynamics(apiUrl, revision);
 		}
 
 		totalCount = data.length;

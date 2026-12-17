@@ -3,6 +3,7 @@ import { onMount, tick } from "svelte";
 import ClientPagination from "@/components/common/ClientPagination.svelte";
 import { formatTimezoneOffset } from "@/utils/date-utils";
 import { fetchMemos } from "@/utils/memos-adapter";
+import { fetchDynamics } from "@/utils/live-dynamics";
 import { registerDynamicGallery } from "./dynamic-gallery";
 import { registerDynamicInlineComments } from "./dynamic-inline-comments";
 
@@ -32,6 +33,7 @@ interface MemosConfig {
 
 interface Props {
 	source: string;
+	revision?: string;
 	itemsPerPage: number;
 	showComments: boolean;
 	emptyText: string;
@@ -44,6 +46,7 @@ interface Props {
 
 const {
 	source,
+	revision,
 	itemsPerPage,
 	showComments,
 	emptyText,
@@ -301,9 +304,7 @@ onMount(() => {
 			if (memos?.enable) {
 				entries = await fetchMemos(memos.apiUrl, { parent: memos.parent });
 			} else {
-				const response = await fetch(source);
-				if (!response.ok) throw new Error(`HTTP ${response.status}`);
-				entries = (await response.json()) as DynamicData[];
+				entries = await fetchDynamics(source, revision);
 			}
 			// 更新页面计数
 			const countEl = document.querySelector("[data-dynamic-page-count]");

@@ -1,8 +1,8 @@
 import type { CollectionEntry } from "astro:content";
 
-export const sortDynamics = (
-	entries: CollectionEntry<"dynamic">[],
-): CollectionEntry<"dynamic">[] =>
+export type DynamicSource = Pick<CollectionEntry<"dynamic">, "id" | "body" | "data">;
+
+export const sortDynamics = <T extends DynamicSource>(entries: T[]): T[] =>
 	entries.sort((a, b) => {
 		// 置顶优先，然后按发布时间降序
 		if (a.data.pinned && !b.data.pinned) return -1;
@@ -16,7 +16,7 @@ export const dynamicSlug = (id: string): string =>
 export const dynamicAnchor = (id: string): string =>
 	`dynamic-${id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 
-export const dynamicPlainText = (entry: CollectionEntry<"dynamic">): string =>
+export const dynamicPlainText = (entry: DynamicSource): string =>
 	(entry.body || "")
 		.replace(/!\[[^\]]*\]\([^)]+\)/g, " ")
 		.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
@@ -25,7 +25,7 @@ export const dynamicPlainText = (entry: CollectionEntry<"dynamic">): string =>
 		.replace(/\s+/g, " ")
 		.trim();
 
-export const dynamicSearchText = (entry: CollectionEntry<"dynamic">): string =>
+export const dynamicSearchText = (entry: DynamicSource): string =>
 	[dynamicPlainText(entry), entry.data.location]
 		.filter(Boolean)
 		.join(" ")
