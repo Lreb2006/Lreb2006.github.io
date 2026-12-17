@@ -4,6 +4,7 @@ import { toHtml } from "hast-util-to-html";
 import {
 	type ArticleTranslation,
 	replaceTextValue,
+	useOriginalContent,
 } from "@/i18n/article-translation";
 import { languages } from "@/i18n/locale-routes";
 import { collectHtmlTextNodes } from "@/i18n/translation-html";
@@ -21,6 +22,7 @@ export const getStaticPaths: GetStaticPaths = () =>
 	languages.map((locale) => ({ params: { locale } }));
 
 export const GET: APIRoute = async ({ params }) => {
+	if (useOriginalContent(params.locale)) return Response.json(await getDynamicData());
 	const localized = new Map(
 		translations
 			.filter(({ locale }) => locale === params.locale)

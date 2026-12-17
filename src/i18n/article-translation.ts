@@ -1,5 +1,10 @@
 import type { SiteConfig } from "../types/siteConfig";
 
+// Chinese interfaces show each author's original text, including foreign-language posts.
+export function useOriginalContent(locale?: string): boolean {
+	return locale === "zh_CN" || locale === "zh_TW";
+}
+
 export type ArticleTranslation = {
 	postId: string;
 	locale: SiteConfig["lang"];

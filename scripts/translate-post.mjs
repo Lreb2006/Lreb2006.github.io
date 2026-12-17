@@ -8,6 +8,7 @@ import { glob } from "glob";
 import { fromHtml } from "hast-util-from-html";
 import { visit } from "unist-util-visit";
 import { languageNames, languages } from "../src/i18n/locale-routes.ts";
+import { useOriginalContent } from "../src/i18n/article-translation.ts";
 import { collectHtmlTextNodes } from "../src/i18n/translation-html.ts";
 import { normalizeSiteLang } from "../src/utils/site-config-utils.ts";
 
@@ -25,6 +26,11 @@ if (
 	throw new Error(
 		"Usage: pnpm translate:post <built site, posts directory, article HTML or dynamic JSON> <language or all> [--offline] [--setup]",
 	);
+}
+
+if (useOriginalContent(locale)) {
+	console.log("Chinese interfaces use original content; no translation needed.");
+	process.exit(0);
 }
 
 const localScript = fileURLToPath(
@@ -296,6 +302,7 @@ async function translateEntries(articles) {
 	const jobs = [];
 	const languagePacks = new Map();
 	for (const target of allLanguages ? languages : [locale]) {
+		if (useOriginalContent(target)) continue;
 		const groups = new Map();
 		for (const article of articles) {
 			if (
