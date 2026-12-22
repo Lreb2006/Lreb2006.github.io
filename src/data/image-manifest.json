@@ -705,6 +705,22 @@
     "pixelVerified": false,
     "policy": "lossy-q90-always-v1"
   },
+  "https://raw.githubusercontent.com/Lreb2006/charlore-images/main/images/3969c30db453cdc382c24692e5bee51caf8e2ab25ab60f0e624d115582533cf9.gif": {
+    "url": "https://assets.charlore.cn/images/optimized/animation-v1/3969c30db453cdc382c24692e5bee51caf8e2ab25ab60f0e624d115582533cf9.gif",
+    "sha256": "3969c30db453cdc382c24692e5bee51caf8e2ab25ab60f0e624d115582533cf9",
+    "sourceSha256": "3969c30db453cdc382c24692e5bee51caf8e2ab25ab60f0e624d115582533cf9",
+    "originalBytes": 660532,
+    "bytes": 660532,
+    "width": 240,
+    "height": 240,
+    "frames": 63,
+    "durationMs": 2620,
+    "loop": 0,
+    "format": "gif",
+    "lossless": true,
+    "pixelVerified": true,
+    "policy": "animation-v1"
+  },
   "https://raw.githubusercontent.com/Lreb2006/charlore-images/main/images/826090df7951e8002daa24fb25af9f74-20260913185300-59gues7.jpeg": {
     "url": "https://assets.charlore.cn/images/optimized/lossy-q90-always-v1/e6cf1e8032af77e5cf5849cee36674584d4d9ed52dcbdbaffae4042fc5bc22f3.webp",
     "sha256": "e6cf1e8032af77e5cf5849cee36674584d4d9ed52dcbdbaffae4042fc5bc22f3",
